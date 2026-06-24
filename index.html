@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 觉醒：代码构筑师 - 全息控制终端 v3.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.19/libs/cn/index.js"></script>
+    <style>
+        :root {
+            --color-cyber-bg: #06060e;
+            --color-neon-cyan: #00f0ff;
+            --color-neon-pink: #ff007f;
+            --color-neon-amber: #ffbd00;
+        }
+        body {
+            background-color: var(--color-cyber-bg);
+            color: var(--color-neon-cyan);
+            font-family: 'Courier New', Courier, monospace, "Microsoft YaHei";
+        }
+        .neon-panel-cyan {
+            border: 1px solid var(--color-neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.1);
+            animation: panelPulseCyan 4s infinite ease-in-out;
+        }
+        .neon-panel-pink {
+            border: 1px solid var(--color-neon-pink);
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2), inset 0 0 15px rgba(255, 0, 127, 0.1);
+            animation: panelPulsePink 2s infinite ease-in-out;
+        }
+        @keyframes panelPulseCyan {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 240, 255, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.7); }
+            50% { box-shadow: 0 0 25px rgba(0, 240, 255, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.25); border-color: rgba(0, 240, 255, 1); }
+        }
+        @keyframes panelPulsePink {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 127, 0.2); border-color: rgba(255, 0, 127, 0.6); }
+            50% { box-shadow: 0 0 30px rgba(255, 0, 127, 0.5); border-color: rgba(255, 0, 127, 1); }
+        }
+        .neon-text-cyan { text-shadow: 0 0 8px rgba(0, 240, 255, 0.6); }
+        .grid-bg {
+            background-image: linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        @keyframes levelUpPop {
+            0% { transform: scale(0.6); opacity: 0; }
+            60% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .levelup-pop { animation: levelUpPop 0.5s ease-out; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden p-4 grid-bg relative">
+
+    <header class="w-full flex justify-between items-center p-3 mb-4 bg-slate-950/80 rounded-lg neon-panel-cyan backdrop-blur-md">
+        <h1 class="text-xl font-bold neon-text-cyan flex items-center gap-2 tracking-widest">
+            <span>👾</span> AI 觉醒：代码构筑师 <span class="text-xs bg-cyan-950 px-2 py-0.5 rounded text-cyan-400 border border-cyan-500 font-sans">v3.0 No_Cap</span>
+        </h1>
+        <div class="flex items-center gap-4 text-sm font-mono">
+            <div>📡 MATRIX STATUS: <span id="sync-status" class="text-green-400 animate-pulse">● STABLE</span></div>
+        </div>
+    </header>
+
+    <main class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 w-full overflow-hidden items-start">
+
+        <section id="iris-panel" class="bg-slate-950/90 p-5 rounded-xl neon-panel-cyan flex flex-col items-center gap-4 transition-all duration-500 h-full justify-center">
+            <div class="text-xs font-mono tracking-widest text-slate-400 self-start">🧠 AI_MENTOR_LINK</div>
+            <div class="relative w-36 h-36 flex items-center justify-center rounded-full bg-slate-900 border border-cyan-500/30 overflow-hidden shadow-inner">
+                <canvas id="irisAvatarCanvas" width="144" height="144" class="absolute inset-0"></canvas>
+                <div id="iris-face" class="text-4xl z-10 transition-transform duration-300 transform scale-100 font-sans">🤖</div>
+            </div>
+            <div class="text-center w-full mt-2">
+                <span class="text-xs px-2 py-1 bg-cyan-950 rounded border border-cyan-800 text-cyan-400 font-bold uppercase tracking-wider">Iris (艾莉丝)</span>
+                <p id="iris-speech" class="text-sm text-slate-300 mt-3 italic leading-relaxed text-left p-3 bg-slate-900/60 rounded border border-slate-800/50 min-h-[80px]">
+                    "深度拦截矩阵已就位。先学知识、再做练习、最后阶段测评通关。积分已解除封顶，向着核心觉醒构筑师冲刺吧！"
+                </p>
+            </div>
+        </section>
+
+        <section class="bg-slate-950/90 p-5 rounded-xl neon-panel-cyan flex flex-col gap-4 h-full justify-center">
+            <div class="text-xs font-mono tracking-widest text-slate-400">🛡️ PLAYER_PROFILE</div>
+            <div class="flex items-center gap-4 mt-2">
+                <div class="w-12 h-12 rounded-full border border-cyan-400 bg-cyan-950 flex items-center justify-center text-xl">🛡️</div>
+                <div>
+                    <h2 class="font-bold text-white text-lg font-mono">构筑师_Player</h2>
+                    <p class="text-xs text-slate-500">UID: 20260620</p>
+                </div>
+            </div>
+            <div class="border-t border-slate-900 my-2"></div>
+            <div class="text-sm flex justify-between">
+                <span class="text-slate-400">当前矩阵段位:</span>
+                <span id="player-title" class="text-amber-400 font-bold tracking-wider">等级一·见习构筑师 🔰</span>
+            </div>
+            <div class="mt-2">
+                <div class="text-sm flex justify-between mb-2 text-slate-400">
+                    <span>构筑积分（PTS）:</span>
+                    <span id="score-text" class="font-mono text-cyan-400 font-bold text-base">0 pts</span>
+                </div>
+                <div class="text-xs text-slate-500 mb-2">段位进阶（无积分上限）</div>
+                <div id="level-pips" class="flex gap-2"></div>
+            </div>
+        </section>
+
+        <section class="bg-slate-950/90 p-5 rounded-xl neon-panel-cyan flex flex-col gap-4 h-full justify-center">
+            <h3 class="text-xs font-bold border-b border-slate-900 pb-2 text-white font-mono uppercase tracking-wider">🧪 演示测试控制台</h3>
+            <p class="text-xs text-slate-400 mb-2">测试指南：若右侧聊天中艾莉丝未吐暗号，可点击下方按钮手动触发同步光效。</p>
+            <div class="grid grid-cols-1 gap-3 text-sm">
+                <button onclick="simulateEvent('success', 15)" class="p-3 bg-emerald-950/40 text-emerald-400 border border-emerald-800 rounded hover:bg-emerald-900/60 transition-all cursor-pointer font-bold flex items-center justify-center gap-2">
+                    🟢 模拟答对代码题 (+15)
+                </button>
+                <button onclick="simulateEvent('error', 30)" class="p-3 bg-red-950/40 text-red-400 border border-red-800 rounded hover:bg-red-900/60 transition-all cursor-pointer font-bold flex items-center justify-center gap-2">
+                    🔴 模拟呼叫导师扣分 (-30)
+                </button>
+            </div>
+            <button onclick="resetMatrix()" class="w-full mt-2 p-2 bg-slate-900 text-slate-400 text-xs border border-slate-800 rounded hover:bg-slate-800 transition-all cursor-pointer">
+                🔄 初始化重置控制舱
+            </button>
+        </section>
+
+    </main>
+
+    <!-- 升级恭喜弹窗 -->
+    <div id="levelup-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm">
+        <div class="levelup-pop text-center p-8 rounded-2xl neon-panel-pink bg-slate-950/95 max-w-md mx-4">
+            <div id="levelup-icon" class="text-6xl mb-4">🎉</div>
+            <h2 id="levelup-title" class="text-2xl font-bold neon-text-cyan mb-2"></h2>
+            <p id="levelup-desc" class="text-slate-300 leading-relaxed"></p>
+            <button onclick="closeLevelUp()" class="mt-6 px-6 py-2 bg-cyan-950 border border-cyan-500 rounded text-cyan-300 hover:bg-cyan-900 cursor-pointer">继续构筑 →</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== 段位定义（5 级，无封顶）=====
+        const LEVELS = [
+            { min: 0,   name: '等级一·见习构筑师 🔰',     short: '见习构筑师',     color: '#ffbd00', cls: 'text-amber-400' },
+            { min: 200, name: '等级二·初级代码猎手 ⚡',   short: '初级代码猎手',   color: '#00f0ff', cls: 'text-cyan-400' },
+            { min: 400, name: '等级三·中级矩阵操盘手 🌀', short: '中级矩阵操盘手', color: '#a78bfa', cls: 'text-violet-400' },
+            { min: 600, name: '等级四·高级算法领主 🛸',   short: '高级算法领主',   color: '#34d399', cls: 'text-emerald-400' },
+            { min: 800, name: '等级五·核心觉醒构筑师 👑', short: '核心觉醒构筑师', color: '#ff007f', cls: 'text-pink-400' }
+        ];
+        const LEVELUP_DESC = [
+            '',
+            '矩阵权限已扩展，你正式踏入代码猎手行列！新副本正在解锁中……',
+            '你已掌握矩阵操盘核心技巧，数据洪流尽在掌握！',
+            '算法领主之力觉醒，复杂逻辑在你眼中已无所遁形！',
+            '核心觉醒！你已成为构筑师巅峰存在，整个数字世界向你致敬！'
+        ];
+
+        function getLevelIndex(score) {
+            let idx = 0;
+            for (let i = 0; i < LEVELS.length; i++) {
+                if (score >= LEVELS[i].min) idx = i;
+            }
+            return idx;
+        }
+
+        let gameState = { score: 0, currentEmotion: 'normal' };
+        let animationFrameId = null;
+        let lastParagraphText = '';
+
+        // ===== 精准 DOM 轮询 =====
+        function startDOMPolling() {
+            setInterval(function() {
+                try {
+                    const paragraphs = document.querySelectorAll('div[class*="paragraph_"]');
+                    if (paragraphs.length === 0) return;
+
+                    const allParaText = Array.from(paragraphs).map(el => el.innerText || '').join('\n');
+                    if (allParaText === lastParagraphText) return;
+                    lastParagraphText = allParaText;
+
+                    const parasArray = Array.from(paragraphs);
+                    parasArray.forEach((el) => {
+    const text = el.innerText || '';
+
+    const isSuccess = text.includes('[SYSTEM_EVENT:SUCCESS]') || text.includes('SYSTEM_EVENT:SUCCESS')
+        || text.includes('[SYSTEM_EVENT:CHART]') || text.includes('[SYSTEM_EVENT:DOC]');
+    const isError = text.includes('[SYSTEM_EVENT:ERROR]') || text.includes('SYSTEM_EVENT:ERROR');
+
+    if ((isSuccess || isError) && !window.matrixEventLock) {
+        const extractedScore = extractScoreFromBubble(el);
+        if (extractedScore === null) return;
+
+        // ✅ 用「积分值」防重复，而不是气泡标记
+        // 只有当提取到的积分和上次不同时才触发
+        const lockKey = `${extractedScore}_${isSuccess ? 'S' : 'E'}`;
+        if (window.lastProcessedKey === lockKey) return;
+
+        window.matrixEventLock = true;
+        window.lastProcessedKey = lockKey;
+
+        console.log(`🎯 [捕获] ${isSuccess ? 'SUCCESS' : 'ERROR'}，积分：${extractedScore}`);
+
+        setTimeout(() => {
+            setScoreDirectly(extractedScore, isSuccess ? 'success' : 'error');
+            setTimeout(() => { window.matrixEventLock = false; }, 3000);
+        }, 300);
+    }
+});
+                } catch (e) {
+                    // 静默忽略
+                }
+            }, 1000);
+
+            console.log('✅ 精准DOM轮询已启动（无封顶版本）');
+        }
+
+        // 从气泡里提取当前总积分（兼容新旧格式）
+        function extractScoreFromBubble(el) {
+            const bubble = el.closest('.coze-chat-message-wrapper');
+            // 新格式（无 /1000） + 旧格式（带 /1000）都兼容
+            const patterns = [
+                /初始积分[：:]\s*(\d+)\s*pts/,
+                /初始积分[：:]\s*(\d+)/,
+                /当前总积分[：:]\s*(\d+)\s*pts/,
+                /当前积分[：:]\s*(\d+)\s*pts/,
+                /总积分[：:]\s*(\d+)\s*pts/,
+                /构筑积分[：:]\s*(\d+)\s*pts/,
+                /积分[：:]\s*(\d+)\s*pts/,
+                /积分\s+(\d+)\s*pts/,
+                /(\d+)\s*pts/,
+                /构筑积分[：:]\s*(\d+)\s*\/\s*1000/,
+                /当前总积分[：:]\s*(\d+)\s*\/\s*1000/,
+                /总积分[：:]\s*(\d+)\s*\/\s*1000/,
+                /积分[：:]\s*(\d+)\s*\/\s*1000/
+            ];
+            if (!bubble) return null;
+
+            const bodyDivs = bubble.querySelectorAll('div[class*="paragraph_"]');
+            const bodyText = Array.from(bodyDivs).map(d => d.innerText || '').join('\n');
+
+            // 优先取正文里"最后一个"匹配（积分提示通常在文末）
+            for (const pattern of patterns) {
+                const all = [...bodyText.matchAll(new RegExp(pattern.source, 'g'))];
+                if (all.length > 0) return parseInt(all[all.length - 1][1]);
+            }
+            // 正文找不到，从整个气泡兜底
+            const fullText = bubble.innerText || '';
+            for (const pattern of patterns) {
+                const all = [...fullText.matchAll(new RegExp(pattern.source, 'g'))];
+                if (all.length > 0) return parseInt(all[all.length - 1][1]);
+            }
+            return null;
+        }
+
+        // 直接把积分设为智能体给出的值
+        function setScoreDirectly(targetScore, type) {
+            const oldScore = gameState.score;
+            const oldIdx = getLevelIndex(oldScore);
+            gameState.score = Math.max(targetScore, 0); // 无上限
+            const newIdx = getLevelIndex(gameState.score);
+            gameState.currentEmotion = type === 'success' ? 'happy' : 'sad';
+
+            if (type === 'success') {
+                const gained = gameState.score - oldScore;
+                document.getElementById('iris-speech').innerText =
+                    `"数据同步成功！积分已更新至 ${gameState.score} pts${gained > 0 ? '（+' + gained + '）' : ''}，经验值跨空间注入完毕！"`;
+                triggerVisualState('success');
+            } else {
+                const lost = oldScore - gameState.score;
+                document.getElementById('iris-speech').innerText =
+                    `"警告！积分已调整至 ${gameState.score} pts${lost > 0 ? '（-' + lost + '）' : ''}，执行降载安全拦截！"`;
+                triggerVisualState('error');
+            }
+
+            localStorage.setItem('cyber_game_state', JSON.stringify(gameState));
+            animateNumber('score-text', oldScore, gameState.score, 800, " pts");
+            updateUI();
+            if (newIdx > oldIdx) showLevelUp(newIdx);
+        }
+
+        window.onload = function() {
+            const saved = localStorage.getItem('cyber_game_state');
+            if (saved) {
+                try {
+                    const obj = JSON.parse(saved);
+                    gameState.score = typeof obj.score === 'number' ? obj.score : 0;
+                    gameState.currentEmotion = obj.currentEmotion || 'normal';
+                } catch (e) {}
+            }
+
+            animateNumber('score-text', 0, gameState.score, 1000, " pts");
+            updateUI();
+            startCanvasAnimation();
+            startDOMPolling();
+
+            new CozeWebSDK.WebChatClient({
+                config: {
+                    bot_id: '7653380190261166121',
+                    islframe: false
+                },
+                componentProps: {
+                    title: '艾莉丝导师控制核',
+                },
+                auth: {
+                    type: 'token',
+                    token: 'pat_IfRIgXZRw0p79EDUbVdiinj06JUNEE1I6eRlHx4quFJzRWF8doJflyGW1fRRwwtx',
+                    onRefreshToken: function () {
+                        return 'pat_IfRIgXZRw0p79EDUbVdiinj06JUNEE1I6eRlHx4quFJzRWF8doJflyGW1fRRwwtx';
+                    }
+                }
+            });
+        };
+
+        function animateNumber(id, start, end, duration, suffix = "") {
+            const obj = document.getElementById(id);
+            if (!obj) return;
+            if (start === end) { obj.innerText = end + suffix; return; }
+            const range = Math.abs(end - start);
+            let current = start;
+            const increment = end > start ? 1 : -1;
+            // 大跨度时按步长跳跃，避免动画过慢
+            const step = Math.max(1, Math.floor(range / 60));
+            const stepTime = 16;
+            const timer = setInterval(() => {
+                current += increment * step;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                    obj.innerText = current + suffix;
+                    clearInterval(timer);
+                } else {
+                    obj.innerText = current + suffix;
+                }
+            }, stepTime);
+        }
+
+        // 手动按钮触发（固定加减分）
+        function simulateEvent(type, pts) {
+            const oldScore = gameState.score;
+            const oldIdx = getLevelIndex(oldScore);
+            if (type === 'success') {
+                gameState.score = gameState.score + pts; // 无上限
+                gameState.currentEmotion = 'happy';
+                document.getElementById('iris-speech').innerText = `"任务捕获成功！代码合规，经验值已跨空间注入！+${pts} pts"`;
+                triggerVisualState('success');
+            } else if (type === 'error') {
+                gameState.score = Math.max(gameState.score - pts, 0);
+                gameState.currentEmotion = 'sad';
+                document.getElementById('iris-speech').innerText = `"警告！触发降载安全拦截！-${pts} pts"`;
+                triggerVisualState('error');
+            }
+            const newIdx = getLevelIndex(gameState.score);
+            localStorage.setItem('cyber_game_state', JSON.stringify(gameState));
+            animateNumber('score-text', oldScore, gameState.score, 800, " pts");
+            updateUI();
+            if (newIdx > oldIdx) showLevelUp(newIdx);
+        }
+
+        function triggerVisualState(status) {
+            const panel = document.getElementById('iris-panel');
+            const sync = document.getElementById('sync-status');
+            const face = document.getElementById('iris-face');
+
+            if (status === 'error') {
+                panel.className = "bg-slate-950/90 p-5 rounded-xl neon-panel-pink flex flex-col items-center gap-4 transition-all duration-300 h-full justify-center";
+                sync.innerText = "● EXCEPTION DETECTED";
+                sync.className = "text-red-500 animate-ping";
+                face.innerText = "💥";
+                face.className = "text-4xl z-10 font-sans animate-bounce";
+                setTimeout(() => {
+                    face.innerText = "🤖";
+                    face.className = "text-4xl z-10 font-sans transform scale-100";
+                    gameState.currentEmotion = 'normal';
+                    panel.className = "bg-slate-950/90 p-5 rounded-xl neon-panel-cyan flex flex-col items-center gap-4 transition-all duration-500 h-full justify-center";
+                    sync.innerText = "● STABLE";
+                    sync.className = "text-green-400 animate-pulse";
+                }, 2500);
+            } else {
+                panel.className = "bg-slate-950/90 p-5 rounded-xl neon-panel-cyan flex flex-col items-center gap-4 transition-all duration-500 h-full justify-center";
+                sync.innerText = "● STABLE";
+                sync.className = "text-green-400 animate-pulse";
+                face.innerText = "✨";
+                face.className = "text-4xl z-10 font-sans transform scale-125";
+                setTimeout(() => {
+                    face.innerText = "🤖";
+                    face.className = "text-4xl z-10 font-sans transform scale-100";
+                    gameState.currentEmotion = 'normal';
+                }, 2000);
+            }
+        }
+
+        function updateUI() {
+            const idx = getLevelIndex(gameState.score);
+            const lv = LEVELS[idx];
+            const titleEl = document.getElementById('player-title');
+            titleEl.innerText = lv.name;
+            titleEl.className = `${lv.cls} font-bold tracking-wider` + (idx >= 1 ? ' animate-pulse' : '');
+            renderPips(idx);
+        }
+
+        // 渲染 5 个段位指示点
+        function renderPips(activeIdx) {
+            const wrap = document.getElementById('level-pips');
+            wrap.innerHTML = '';
+            for (let i = 0; i < LEVELS.length; i++) {
+                const pip = document.createElement('div');
+                const reached = i <= activeIdx;
+                pip.title = LEVELS[i].short;
+                pip.style.cssText = `flex:1;height:10px;border-radius:6px;border:1px solid ${reached ? LEVELS[i].color : '#1e293b'};` +
+                    `background:${reached ? LEVELS[i].color : 'transparent'};` +
+                    `box-shadow:${reached ? '0 0 8px ' + LEVELS[i].color : 'none'};transition:all .5s;`;
+                wrap.appendChild(pip);
+            }
+        }
+
+        // 升级恭喜弹窗
+        function showLevelUp(newIdx) {
+            const lv = LEVELS[newIdx];
+            document.getElementById('levelup-icon').innerText = lv.name.slice(-2);
+            document.getElementById('levelup-title').innerText = `🎉 段位突破：${lv.short}`;
+            document.getElementById('levelup-desc').innerText = LEVELUP_DESC[newIdx] || '恭喜晋级，继续向核心进发！';
+            const overlay = document.getElementById('levelup-overlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+        function closeLevelUp() {
+            const overlay = document.getElementById('levelup-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function startCanvasAnimation() {
+            const canvas = document.getElementById('irisAvatarCanvas');
+            const ctx = canvas.getContext('2d');
+            let angle = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+                angle += 0.02;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 58, 0, Math.PI * 2);
+                ctx.strokeStyle = gameState.currentEmotion === 'sad' ? 'rgba(255, 0, 127, 0.2)' : 'rgba(0, 240, 255, 0.15)';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                ctx.beginPath();
+                for (let i = 0; i < 360; i += 5) {
+                    let rad = (i * Math.PI) / 180;
+                    let pulse = gameState.currentEmotion === 'normal' ? Math.sin(angle + i * 0.05) * 4 :
+                                gameState.currentEmotion === 'happy' ? Math.sin(angle * 2 + i * 0.1) * 8 : Math.random() * 10;
+                    let r = 62 + pulse;
+                    let x = cx + Math.cos(rad) * r;
+                    let y = cy + Math.sin(rad) * r;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.strokeStyle = gameState.currentEmotion === 'sad' ? 'rgba(255, 0, 127, 0.8)' : 'rgba(0, 240, 255, 0.7)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                animationFrameId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function resetMatrix() {
+            window.lastProcessedKey = null;
+            localStorage.removeItem('cyber_game_state');
+            gameState = { score: 0, currentEmotion: 'normal' };
+            lastParagraphText = '';
+            window.matrixEventLock = false;
+            document.getElementById('score-text').innerText = "0 pts";
+            document.getElementById('iris-face').innerText = "🤖";
+            document.getElementById('iris-speech').innerText = `"矩阵重构完成，全息核心复位。期待你的全新构筑之旅！"`;
+            triggerVisualState('normal');
+            updateUI();
+        }
+    </script>
+</body>
+</html>
